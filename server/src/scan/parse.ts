@@ -303,7 +303,10 @@ const isDate = (line: string) => dateIn(line) !== null;
 
 function dateIn(line: string): string | null {
   // Letters read in place of digits: "24.l2.2O26".
-  const text = line.replace(/(?<=[\d./-])[OolI|](?=[\d./-])/g, (char) => (/[Oo]/.test(char) ? "0" : "1"));
+  const text = line
+    .replace(/(?<=[\d./-])[OolI|](?=[\d./-])/g, (char) => (/[Oo]/.test(char) ? "0" : "1"))
+    // A dot read as a comma: "24, 12. 2026". The full year makes sure it is not a price.
+    .replace(/(?<![\d.,])(\d{1,2})[.,]\s?(\d{1,2})[.,]\s?(?=20\d{2}(?!\d))/g, "$1.$2.");
 
   const iso = /(?<!\d)(20\d{2})-(\d{2})-(\d{2})(?!\d)/.exec(text);
   if (iso) return validDate(iso[1]!, iso[2]!, iso[3]!);

@@ -1,3 +1,4 @@
+import { parseReceipt } from "../../src/scan/parse.js";
 import { describe, expect, it } from "vitest";
 import { categorise } from "../../src/scan/categorise.js";
 import { linesFromTsv, pickLanguages } from "../../src/scan/ocr.js";
@@ -46,5 +47,15 @@ describe("linesFromTsv", () => {
   it("keeps column gaps and drops unreliable text", () => {
     const tsv = ["header", word(1, 0, 20, "EEAEE"), word(2, 0, 95, "Sýr"), word(2, 60, 95, "eidam"), word(2, 300, 90, "29,90"), word(2, 400, 10, "j")];
     expect(linesFromTsv(tsv.join("\n"))).toBe("Sýr eidam   29,90");
+  });
+});
+
+describe("dates with a dot read as a comma", () => {
+  it.each(["24, 12. 2026", "24.12,2026", "24, 12, 2026"])("reads %s", (date) => {
+    expect(parseReceipt(`OBCHOD U LÍPY\n${date} 10:30\nChléb 39,90\nCELKEM 39,90`).purchasedOn).toBe("2026-12-24");
+  });
+
+  it("does not turn prices into a date", () => {
+    expect(parseReceipt("OBCHOD U LÍPY\nChléb 12,11 20,26\nCELKEM 20,26").purchasedOn).toBeNull();
   });
 });
